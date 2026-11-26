@@ -54,6 +54,23 @@ $env:Authentication__Google__ClientSecret = "your-google-client-secret"
 
 For the HTTP development profile, add `http://localhost:5133/signin-google` as an authorized redirect URI for the Google OAuth web client. Do not commit the client secret.
 
+### Email verification codes
+
+Password sign-in, Google sign-in, and new account registration all require a six-digit email code before a RESQNET session is created. Codes expire after five minutes, allow up to five attempts, and can be requested once per minute. Configure a real SMTP account before users try to authenticate:
+
+```powershell
+$env:Email__Smtp__Host = "smtp.example.com"
+$env:Email__Smtp__Port = "587"
+$env:Email__Smtp__Security = "StartTls"
+$env:Email__Smtp__Username = "smtp-user"
+$env:Email__Smtp__Password = "smtp-password"
+$env:Email__Smtp__From = "no-reply@example.com"
+```
+
+`Email__Smtp__Security` accepts MailKit `SecureSocketOptions` values such as `StartTls` (the default), `SslOnConnect`, or `StartTlsWhenAvailable`. Omit username and password only when the SMTP server does not require authentication. If SMTP is missing or unavailable, sign-in fails closed and the application logs the delivery error; it never skips verification. Store SMTP credentials in environment variables or a secret manager, not in source control.
+
+For multi-instance production deployments, persist and share ASP.NET Core Data Protection keys across instances so verification challenges remain readable for their five-minute lifetime.
+
 Disaster alerts are persisted in SQL Server and published to connected clients through the `/hubs/rescue` SignalR hub.
 
 ## Standalone `resqnet-auth` service

@@ -18,6 +18,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<AgencyLocation> AgencyLocations => Set<AgencyLocation>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<MissionReport> MissionReports => Set<MissionReport>();
+    public DbSet<EmailOtpChallenge> EmailOtpChallenges => Set<EmailOtpChallenge>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -27,5 +28,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Resource>().HasOne(x => x.Category).WithMany(x => x.Resources).HasForeignKey(x => x.ResourceCategoryId);
         builder.Entity<MissionAssignment>().HasOne(x => x.RescueMission).WithMany(x => x.Assignments).HasForeignKey(x => x.RescueMissionId);
         builder.Entity<MissionAssignment>().HasOne(x => x.Agency).WithMany().HasForeignKey(x => x.AgencyId);
+        builder.Entity<EmailOtpChallenge>()
+            .HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<EmailOtpChallenge>().HasIndex(x => new { x.UserId, x.CreatedAtUtc });
+        builder.Entity<EmailOtpChallenge>().HasIndex(x => x.ExpiresAtUtc);
     }
 }

@@ -2,8 +2,10 @@ using DisasterRescueSystem.Data;
 using DisasterRescueSystem.Models;
 using DisasterRescueSystem.Services;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SameSiteMode = Microsoft.AspNetCore.Http.SameSiteMode;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,24 +22,34 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+var authentication = builder.Services.AddAuthentication()
+    .AddCookie(EmailOtpDefaults.AuthenticationScheme, options =>
+    {
+        options.Cookie.Name = ".Resqnet.EmailOtp";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+        options.SlidingExpiration = false;
+    });
+
 var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
 var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
 if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
 {
-    builder.Services.AddAuthentication()
-        .AddGoogle(options =>
+    authentication.AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.SignInScheme = IdentityConstants.ExternalScheme;
+        options.ClaimActions.MapJsonKey("email_verified", "verified_email");
+        options.Events.OnRemoteFailure = context =>
         {
-            options.ClientId = googleClientId;
-            options.ClientSecret = googleClientSecret;
-            options.SignInScheme = IdentityConstants.ExternalScheme;
-            options.ClaimActions.MapJsonKey("email_verified", "verified_email");
-            options.Events.OnRemoteFailure = context =>
-            {
-                context.Response.Redirect("/Account/Login?error=google");
-                context.HandleResponse();
-                return Task.CompletedTask;
-            };
-        });
+            context.Response.Redirect("/Account/Login?error=google");
+            context.HandleResponse();
+            return Task.CompletedTask;
+        };
+    });
 }
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -47,6 +59,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<INearbyAgencyService, NearbyAgencyService>();
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+builder.Services.AddScoped<EmailOtpService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddSignalR();
 

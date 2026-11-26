@@ -1,0 +1,28 @@
+@model DisasterRescueSystem.Models.VerifyEmailOtpViewModel
+@{
+    ViewData["Title"] = "Verify your email";
+}
+<div class="panel p-4 mx-auto" style="max-width:420px;margin-top:80px">
+    <h3>Verify your email</h3>
+    <p class="text-muted">
+        Enter the six-digit code sent to <strong>@ViewBag.MaskedEmail</strong>.
+        The code expires in five minutes.
+    </p>
+    @if (ViewBag.OtpSentMessage is string sentMessage)
+    {
+        <p class="text-success">@sentMessage</p>
+    }
+    <form asp-action="VerifyOtp" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <label asp-for="Code" class="form-label mt-2"></label>
+        <input asp-for="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="6" autofocus />
+        <span asp-validation-for="Code" class="text-danger"></span>
+        <button class="btn btn-danger w-100 mt-4" type="submit">Verify and sign in</button>
+    </form>
+    <form asp-action="ResendOtp" method="post">
+        <button class="btn btn-outline-dark w-100 mt-2" type="submit">Resend verification code</button>
+    </form>
+    <form asp-action="CancelOtp" method="post">
+        <button class="btn btn-link w-100 mt-2" type="submit">Use a different account</button>
+    </form>
+</div>
