@@ -1,0 +1,6 @@
+@model IEnumerable<DisasterRescueSystem.Models.RescueMission>
+@{ ViewData["Title"]="Rescue Missions"; }
+<div class="page-heading"><div><small>EMERGENCY OPERATIONS</small><h1>Rescue Missions</h1><p>Assign agencies, update mission progress, and maintain an accountable response trail.</p></div><a class="btn btn-primary" asp-action="Create"><i data-lucide="plus" class="me-1"></i>Create Mission</a></div>
+<div class="panel"><div class="panel-header"><h2>Mission register</h2><span class="text-muted small">@Model.Count() missions</span></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Mission</th><th>Location</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody>
+@foreach(var mission in Model){<tr><td><strong>@mission.Title</strong><div class="small text-muted">@mission.Description</div></td><td>@mission.Location</td><td>@mission.Priority</td><td>@mission.Status</td><td><form asp-action="UpdateStatus" method="post" class="d-flex gap-1"><input type="hidden" name="id" value="@mission.Id"/><select name="status" class="form-select form-select-sm" asp-items="Html.GetEnumSelectList<DisasterRescueSystem.Models.MissionStatus>()"></select><button class="btn btn-sm btn-outline-primary">Save</button></form></td></tr>}
+</tbody></table></div></div>

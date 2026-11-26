@@ -1,0 +1,21 @@
+@model DisasterRescueSystem.Models.Agency
+@{ ViewData["Title"]="Agency Registration"; }
+<div class="page-heading"><div><small>AGENCY MANAGEMENT</small><h1>Agency Registration</h1></div></div>
+<div class="panel form-card p-4">
+<form asp-action="Register" method="post" enctype="multipart/form-data">
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label">Agency Name</label><input asp-for="Name" class="form-control" required /></div>
+<div class="col-md-6"><label class="form-label">Agency Category</label><select asp-for="Category" class="form-select"><option>NDRF</option><option>SDRF</option><option>Police</option><option>Fire Department</option><option>Hospital</option><option>NGO</option><option>Medical Response Team</option><option>Other Rescue Organization</option></select></div>
+<div class="col-md-6"><label class="form-label">Registration Number</label><input asp-for="RegistrationNumber" class="form-control" required /></div>
+<div class="col-md-6"><label class="form-label">Email Address</label><input asp-for="Email" type="email" class="form-control" required /></div>
+<div class="col-md-6"><label class="form-label">Contact Number</label><input asp-for="ContactNumber" class="form-control" required /></div>
+<div class="col-md-3"><label class="form-label">State</label><input asp-for="State" class="form-control" required /></div>
+<div class="col-md-3"><label class="form-label">District</label><input asp-for="District" class="form-control" required /></div>
+<div class="col-12"><label class="form-label">Full Address</label><textarea asp-for="Address" class="form-control" required></textarea></div>
+<div class="col-md-6"><label class="form-label">Latitude</label><input asp-for="Latitude" type="number" step="any" class="form-control" required /></div>
+<div class="col-md-6"><label class="form-label">Longitude</label><input asp-for="Longitude" type="number" step="any" class="form-control" required /></div>
+<div class="col-12"><label class="form-label">Registration Certificate</label><input name="certificate" type="file" class="form-control" /></div>
+</div>
+<button class="btn btn-danger mt-3">Submit Registration</button>
+</form></div>

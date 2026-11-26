@@ -1,0 +1,7 @@
+import { body } from 'express-validator';
+
+const password = body('password').isString().isLength({ min: 8 }).withMessage('Password must be at least 8 characters.').matches(/[a-z]/).withMessage('Password must contain a lowercase letter.').matches(/[A-Z]/).withMessage('Password must contain an uppercase letter.').matches(/[0-9]/).withMessage('Password must contain a number.').matches(/[^A-Za-z0-9]/).withMessage('Password must contain a special character.');
+export const registerValidator = [body('fullName').isString().trim().isLength({ min: 2, max: 120 }), body('email').isString().isEmail().normalizeEmail(), password, body('confirmPassword').isString().custom((value, { req }) => value === req.body.password).withMessage('Passwords do not match.'), body('role').isIn(['candidate', 'recruiter']).withMessage('Role must be candidate or recruiter.'), body('termsAccepted').custom(value => value === true || value === 'true').withMessage('Terms must be accepted.')];
+export const loginValidator = [body('email').isString().isEmail().normalizeEmail(), body('password').isString().notEmpty(), body('rememberMe').optional().isBoolean()];
+export const googleValidator = [body('credential').isString().notEmpty(), body('role').optional().isIn(['candidate', 'recruiter']), body('termsAccepted').optional().isBoolean()];
+export const resetValidator = [body('token').isString().isHexadecimal().isLength({ min: 64, max: 64 }), password];

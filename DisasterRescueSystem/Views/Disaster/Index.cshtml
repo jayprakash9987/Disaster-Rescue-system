@@ -1,0 +1,26 @@
+@model IEnumerable<DisasterRescueSystem.Models.DisasterAlert>
+@{ ViewData["Title"]="Emergency Alerts"; }
+<div class="page-heading"><div><small>EMERGENCY OPERATIONS</small><h1>Emergency Alerts</h1><p>Create, monitor, and coordinate response to active disaster incidents.</p></div>
+    @if (User.IsInRole("SuperAdmin") || User.IsInRole("EmergencyAuthority") || User.IsInRole("RescueAgency") || User.IsInRole("RescueTeam"))
+    {
+        <a class="btn btn-danger" asp-action="Create"><i data-lucide="siren" class="me-1"></i>Create Alert</a>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a class="btn btn-outline-danger" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "Disaster")">Sign in to create an alert</a>
+    }
+</div>
+<div class="panel"><div class="panel-header"><h2>Incident register</h2><span class="text-muted small">@Model.Count() alerts</span></div><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Title</th><th>Type</th><th>Location</th><th>Severity</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach(var alert in Model){<tr><td><strong>@alert.Title</strong></td><td>@alert.DisasterType</td><td>@alert.Location</td><td>@alert.Severity</td><td>@(alert.IsActive?"Active":"Resolved")</td><td><a class="btn btn-sm btn-outline-primary" asp-action="Nearby" asp-route-id="@alert.Id">Find Agencies</a></td></tr>}
+@if (!Model.Any())
+{
+    <tr><td colspan="6" class="text-center text-muted py-4">No alerts have been reported.</td></tr>
+}
+</tbody></table></div></div>
+@section Scripts {
+<script>
+const alertHub = new signalR.HubConnectionBuilder().withUrl('/hubs/rescue').withAutomaticReconnect().build();
+alertHub.on('NewDisasterAlert', () => window.location.reload());
+alertHub.start().catch(error => console.error('Unable to connect to live alert updates.', error));
+</script>
+}

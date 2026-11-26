@@ -1,0 +1,7 @@
+@model IEnumerable<DisasterRescueSystem.Services.NearbyAgency>
+@{ var alert=(DisasterRescueSystem.Models.DisasterAlert)ViewBag.Alert; ViewData["Title"]="Nearby Agencies"; }
+<div class="page-heading"><div><small>NEARBY IDENTIFICATION</small><h1>Recommended Agencies</h1></div></div>
+<div class="panel p-3"><h5>@alert.Title · @alert.Location</h5>
+@foreach(var agency in Model){<div class="agency-nearby"><div><strong>@agency.Name</strong><small>@agency.Category · @agency.Status · @agency.Contact</small></div><div class="text-end"><strong>@agency.DistanceKm.ToString("0.0") km</strong><small>@agency.AvailableResources resources</small></div></div>}
+@if(!Model.Any()) {<p class="text-muted mt-3">No approved agencies found within the selected radius.</p>}
+</div>

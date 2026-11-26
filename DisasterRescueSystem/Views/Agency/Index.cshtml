@@ -1,0 +1,8 @@
+@model IEnumerable<DisasterRescueSystem.Models.Agency>
+@{ ViewData["Title"]="Registered Agencies"; }
+<div class="page-heading"><div><small>AGENCY MANAGEMENT</small><h1>Registered Agencies</h1><p>Review and coordinate verified organizations in the RESQNET network.</p></div><a class="btn btn-primary" asp-action="Register"><i data-lucide="plus" class="me-1"></i>Register Agency</a></div>
+<div class="panel"><div class="panel-header"><h2>Agency directory</h2><span class="text-muted small">@Model.Count() records</span></div><div class="panel-search"><div class="input-group" style="max-width:360px"><span class="input-group-text"><i data-lucide="search"></i></span><input class="form-control" data-table-filter="agency-table" placeholder="Search agencies..." /></div></div><div class="table-responsive"><table id="agency-table" class="table mb-0"><thead><tr><th>Agency</th><th>Category</th><th>Location</th><th>Status</th><th>Action</th></tr></thead><tbody>
+@foreach(var agency in Model){<tr><td><strong>@agency.Name</strong><div class="small text-muted">@agency.RegistrationNumber</div></td><td>@agency.Category</td><td>@agency.District, @agency.State</td><td><span class="status @agency.Status.ToString().ToLower()">@agency.Status</span></td><td>
+<form asp-action="Verify" method="post" class="d-flex gap-1"><input type="hidden" name="id" value="@agency.Id"/><button name="status" value="Approved" class="btn btn-sm btn-success">Approve</button><button name="status" value="Rejected" class="btn btn-sm btn-outline-danger">Reject</button></form>
+</td></tr>}
+</tbody></table></div></div>

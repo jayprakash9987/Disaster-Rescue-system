@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { body } from 'express-validator';
+import { register, login, googleLogin, refresh, logout, forgotPassword, resetPassword, me, listUsers } from '../controllers/auth.controller.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+import { registerValidator, loginValidator, googleValidator, resetValidator } from '../validators/auth.js';
+
+const router = Router();
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { message: 'Too many authentication attempts. Try again later.' } });
+router.post('/register', authLimiter, registerValidator, validate, register);
+router.post('/login', authLimiter, loginValidator, validate, login);
+router.post('/google', authLimiter, googleValidator, validate, googleLogin);
+router.post('/refresh', refresh);
+router.post('/logout', logout);
+router.post('/forgot-password', authLimiter, [body('email').isString().isEmail().normalizeEmail(), validate], forgotPassword);
+router.post('/reset-password', authLimiter, resetValidator, validate, resetPassword);
+router.get('/me', requireAuth, me);
+router.get('/admin/users', requireAuth, requireRole('admin'), listUsers);
+export default router;

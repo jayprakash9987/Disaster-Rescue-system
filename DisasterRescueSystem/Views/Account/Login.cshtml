@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Login";
+}
+<div class="panel p-4 mx-auto" style="max-width:420px;margin-top:80px">
+    <h3>RESQNET Secure Login</h3>
+    <form asp-action="Login" method="post">
+        <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <label class="form-label mt-3" for="email">Email</label>
+        <input id="email" name="email" type="email" class="form-control" autocomplete="username" required />
+        <label class="form-label mt-3" for="password">Password</label>
+        <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required />
+        <button class="btn btn-danger w-100 mt-4" type="submit">Sign In</button>
+    </form>
+
+    <div class="text-center text-muted my-3">or</div>
+    <a class="btn btn-outline-dark w-100" asp-action="GoogleLogin" asp-route-returnUrl="@ViewBag.ReturnUrl">Continue with Google</a>
+    @if (ViewBag.GoogleConfigured != true)
+    {
+        <p class="text-muted text-center mt-2 mb-0">Google sign-in requires OAuth client configuration.</p>
+    }
+    <p class="text-center mt-3 mb-0">New to RESQNET? <a asp-action="Register" asp-route-returnUrl="@ViewBag.ReturnUrl">Create an account</a></p>
+</div>
